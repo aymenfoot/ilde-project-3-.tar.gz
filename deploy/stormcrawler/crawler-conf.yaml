@@ -1,0 +1,99 @@
+# StormCrawler 4.0 overlay configuration for ILDE.
+# The container is generated from the official Apache StormCrawler 4.0.0 Maven
+# archetype; this file overrides crawler-default.yaml with ILDE settings:
+#   - Apache StormCrawler 4.0.0 (Apache-2.0)
+#   - URLFrontier 2.6 spout + status updater (urlfrontier.host: urlfrontier)
+#   - OpenSearch 2.x indexer bolt → index "ilde_crawl"
+# Seeds are injected into URLFrontier (e.g. by ILDE URLFrontierBridge) and the
+# topology fetches, parses and indexes pages continuously.
+config:
+  topology.workers: 1
+  topology.message.timeout.secs: 300
+  topology.max.spout.pending: 100
+  topology.debug: false
+  topology.worker.childopts: "-Xmx2g -Djava.net.preferIPv4Stack=true -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0"
+
+  topology.kryo.register:
+    - org.apache.stormcrawler.Metadata
+    - org.apache.stormcrawler.persistence.Status
+
+  metadata.persist:
+    - _redirTo
+    - error.cause
+    - error.source
+    - isSitemap
+    - isFeed
+
+  # Polite crawler identity (RFC 9309)
+  http.agent.name: "ILDE-Crawler"
+  http.agent.version: "1.0"
+  http.agent.description: "ILDE independent lead discovery crawler"
+  http.agent.url: "https://ilde.local/bot"
+  http.agent.email: "crawler@ilde.local"
+  http.robots.agents:
+    - "ILDE-Crawler"
+    - "ILDE-Crawler*"
+
+  http.trust.everything: false
+  http.content.limit: 1048576
+  http.timeout: 20
+  http.threads: 25
+
+  # URLFrontier 2.6 (crawlercommons/url-frontier:2.6, gRPC :7071)
+  # crawlid must match ILDE's URLFrontierClient crawl_id ("ilde").
+  urlfrontier.host: "urlfrontier"
+  urlfrontier.port: 7071
+  urlfrontier.crawlid: "ilde"
+  urlfrontier.max.buckets: 50
+  urlfrontier.max.urls.per.bucket: 10
+
+  sitemap.discovery: true
+
+  parsefilters.config.file: "parsefilters.json"
+  urlfilters.config.file: "urlfilters.json"
+  jsoup.filters.config.file: "jsoupfilters.json"
+
+  # Revisit and retry policy (minutes)
+  fetchInterval.default: 1440
+  fetchInterval.fetch.error: 120
+  fetchInterval.error: -1
+
+  textextractor.no.text: false
+  textextractor.include.pattern:
+    - DIV[id="maincontent"]
+    - DIV[itemprop="articleBody"]
+    - ARTICLE
+  textextractor.exclude.tags:
+    - STYLE
+    - SCRIPT
+
+  jsoup.treat.non.html.as.error: false
+  parser.mimetype.whitelist:
+    - application/.+word.*
+    - application/.+excel.*
+    - application/.+powerpoint.*
+    - application/.*pdf.*
+
+  # Indexer fields
+  indexer.url.fieldname: "url"
+  indexer.text.fieldname: "content"
+  indexer.canonical.name: "canonical"
+  indexer.md.mapping:
+    - parse.title=title
+    - parse.keywords=keywords
+    - parse.description=description
+    - domain
+    - format
+
+  # OpenSearch 2.x indexer (stormcrawler-opensearch 4.0.0 IndexerBolt)
+  # Keys are opensearch.indexer.* (see OpenSearchConnection in StormCrawler 4.0).
+  opensearch.indexer.addresses: "http://opensearch:9200"
+  opensearch.indexer.index.name: "ilde_crawl"
+  opensearch.indexer.create: true
+  opensearch.indexer.bulkActions: 100
+  opensearch.indexer.flushInterval: "2s"
+  opensearch.indexer.concurrentRequests: 1
+
+  topology.metrics.consumer.register:
+    - class: "org.apache.storm.metric.LoggingMetricsConsumer"
+      parallelism.hint: 1

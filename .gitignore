@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+env.txt
+data/*.db
+data/*.db-*
+data/opensearch-data/
+data/nats/
+data/postgres/
+logs/
+vendor/
+*.egg-info/
+.pytest_cache/
+dist/
+build/

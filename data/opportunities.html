@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="30">
+<title>ILDE — الطلبات المؤهلة</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f3f6f9; color: #1c2733; line-height: 1.7; font-size: 15px; }
+a { color: #0b5cad; word-break: break-word; }
+.top { background: linear-gradient(135deg, #0f3a5f, #14588a); color: #fff; padding: 20px 0 18px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.top-in { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.brand { font-weight: 700; letter-spacing: 2px; font-size: 13px; opacity: .85; }
+.top h1 { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
+.top .meta { font-size: 13px; opacity: .92; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #5ef2a0; display: inline-block; box-shadow: 0 0 0 3px rgba(94,242,160,.25); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0 10px; }
+.stat { background: #fff; border: 1px solid #dde5ee; border-radius: 12px; padding: 12px 14px; }
+.stat b { display: block; font-size: 24px; line-height: 1.2; color: #0f3a5f; }
+.stat span { font-size: 13px; color: #5b6b7b; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 16px; }
+.toolbar input, .toolbar select { font: inherit; padding: 9px 12px; border: 1px solid #cfdae6; border-radius: 10px; background: #fff; color: inherit; }
+.toolbar input { flex: 1 1 220px; }
+.toolbar select { flex: 0 1 230px; }
+.card { background: #fff; border: 1px solid #dde5ee; border-radius: 14px; padding: 16px 18px; margin: 0 0 14px; box-shadow: 0 1px 2px rgba(16,42,67,.04); }
+.card h2 { margin: 0 0 4px; font-size: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #e8eef5; color: #3c4d5f; }
+.badge.qualified { background: #d9f2e3; color: #0d6b3a; }
+.badge.needs_review { background: #fff1cc; color: #7a5600; }
+.badge.service { background: #e3eefb; color: #0f4c81; }
+.badge.country { background: #eef3f7; color: #3c4d5f; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px 18px; margin-top: 8px; }
+.row { margin: 3px 0; }
+.row b { color: #4a5b6d; font-weight: 600; }
+.full { grid-column: 1 / -1; }
+.quote { background: #f5f8fb; border-inline-start: 3px solid #14588a; padding: 7px 11px; margin: 6px 0; border-radius: 6px; white-space: pre-wrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.chip { font-size: 12px; background: #eef3f7; color: #3c4d5f; padding: 1px 8px; border-radius: 999px; }
+.chip.gap { background: #fff1cc; color: #7a5600; }
+.scores { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #dde5ee; font-size: 13px; color: #5b6b7b; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.empty { text-align: center; color: #5b6b7b; padding: 46px 12px; background: #fff; border: 1px dashed #cfdae6; border-radius: 14px; }
+.empty b { display: block; font-size: 17px; color: #33465a; margin-bottom: 4px; }
+.foot { text-align: center; font-size: 12px; color: #7c8b9a; padding: 8px 0 36px; }
+@media (max-width: 560px) { .top h1 { font-size: 19px; } .card { padding: 13px 14px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in"><div><div class="brand">ILDE</div><h1>ILDE — الطلبات المؤهلة</h1></div><div class="meta"><span class="dot"></span>الطلبات المؤهلة فقط — عدد الفرص: 0 — آخر تحديث: 2026-12-18 01:02 UTC — تحديث تلقائي كل 30 ثانية</div></div></header>
+<main class="wrap">
+<section class="stats"><div class="stat"><b>0</b><span>فرصة مؤهلة</span></div><div class="stat"><b>0</b><span>قيد المراجعة</span></div><div class="stat"><b>0</b><span>مصدر مكتشف</span></div><div class="stat"><b>0</b><span>محتوى مفهرس</span></div></section>
+<div class="empty"><b>لا توجد فرص بعد.</b>المحرك يعمل، وستظهر الطلبات المؤهلة هنا تلقائيًا.</div>
+<div class="foot">ILDE — Independent Lead Discovery Engine · لا تُعرض هنا إلا الفرص المؤهلة بأدلتها</div>
+</main>
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var svc = document.getElementById('svc');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('[data-card]'));
+  var empty = document.getElementById('filtered-empty');
+  function apply() {
+    var text = (q && q.value || '').trim().toLowerCase();
+    var wanted = svc ? svc.value : '';
+    var shown = 0;
+    cards.forEach(function (c) {
+      var okText = !text || (c.getAttribute('data-search') || '').indexOf(text) !== -1;
+      var okSvc = !wanted || c.getAttribute('data-service') === wanted;
+      var ok = okText && okSvc;
+      c.style.display = ok ? '' : 'none';
+      if (ok) shown += 1;
+    });
+    if (empty) empty.style.display = (cards.length && shown === 0) ? '' : 'none';
+  }
+  if (q) q.addEventListener('input', apply);
+  if (svc) svc.addEventListener('change', apply);
+})();
+</script>
+</body>
+</html>

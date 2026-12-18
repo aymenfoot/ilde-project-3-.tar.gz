@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ilde"
+version = "1.0.0"
+description = "ILDE — Independent Lead Discovery Engine: open-web publishing asset discovery, adaptive capture, and evidence-based lead qualification."
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+  "pyyaml==6.0.5",
+  "httpx==0.29.0",
+  "feedparser==6.0.14",
+  "trafilatura==2.4.0",
+  "extruct==0.18.0",
+  "lingua-language-detector==2.2.0",
+  "flashtext==2.7",
+  "nats-py==2.17.0",
+  "asyncpg==0.32.0",
+  "opensearch-py==3.2.0",
+  "sqlalchemy[asyncio]==2.1.10",
+  "aiosqlite==0.21.0",
+  "fastapi==0.168.1",
+  "uvicorn==0.57.0",
+  "pydantic==2.14.4",
+  "websockets==17.4",
+  "grpcio==1.86.1",
+  "protobuf>=6.0",
+  "cdx-toolkit==0.9.39",
+]
+
+[project.optional-dependencies]
+ai = ["fastembed==0.10.0"]
+extract = ["scrapling==0.5.4"]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
+
+[project.scripts]
+ilde = "ilde.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"ilde.crawl" = ["*.proto"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

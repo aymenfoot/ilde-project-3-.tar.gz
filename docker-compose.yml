@@ -1,0 +1,300 @@
+# ILDE — Independent Lead Discovery Engine
+# Full server stack. Copy .env.example to .env first and change the secrets.
+#
+#   docker compose up -d --build
+#   docker compose --profile crawler up -d --build   # + StormCrawler/Storm
+#   docker compose --profile ai up -d               # + local Qwen reranker & LLM (GPU)
+#
+# Verified service versions are documented in docs/COMPONENTS.md.
+
+name: ilde
+
+x-ilde-env: &ilde-env
+  ILDE_MODE: ${ILDE_MODE:-server}
+  ILDE_DATABASE_URL: ${ILDE_DATABASE_URL:-postgresql+asyncpg://ilde:ilde_change_me@postgres:5432/ilde}
+  ILDE_BUS_MODE: ${ILDE_BUS_MODE:-nats}
+  ILDE_NATS_URL: ${ILDE_NATS_URL:-nats://nats:4222}
+  ILDE_OPENSEARCH_URL: ${ILDE_OPENSEARCH_URL:-http://opensearch:9200}
+  ILDE_OPENSEARCH_INDEX: ${ILDE_OPENSEARCH_INDEX:-ilde_documents}
+  ILDE_SEARXNG_URL: ${ILDE_SEARXNG_URL:-http://searxng:8080}
+  ILDE_COMMON_CRAWL_INDEX: ${ILDE_COMMON_CRAWL_INDEX:-https://index.commoncrawl.org}
+  ILDE_CDX_SERVER: ${ILDE_CDX_SERVER:-https://web.archive.org/cdx/search/cdx}
+  ILDE_USE_URLFRONTIER: ${ILDE_USE_URLFRONTIER:-true}
+  ILDE_URLFRONTIER_TARGET: ${ILDE_URLFRONTIER_TARGET:-urlfrontier:7071}
+  ILDE_CRAWL_USER_AGENT: ${ILDE_CRAWL_USER_AGENT:-ILDE-Crawler/1.0 (+https://ilde.local/bot; polite research crawler)}
+  ILDE_HTTP_TIMEOUT: ${ILDE_HTTP_TIMEOUT:-20}
+  ILDE_LEASE_SECONDS: ${ILDE_LEASE_SECONDS:-300}
+  ILDE_USE_HTTPX_CLI: ${ILDE_USE_HTTPX_CLI:-false}
+  ILDE_TIKA_URL: ${ILDE_TIKA_URL:-http://tika:9998}
+  ILDE_RSSHUB_URL: ${ILDE_RSSHUB_URL:-http://rsshub:1200}
+  ILDE_AI_ENABLED: ${ILDE_AI_ENABLED:-true}
+  ILDE_RERANKER_BASE_URL: ${ILDE_RERANKER_BASE_URL:-http://reranker:8001}
+  ILDE_RERANKER_MODEL: ${ILDE_RERANKER_MODEL:-Qwen/Qwen3-Reranker-8B}
+  ILDE_LLM_BASE_URL: ${ILDE_LLM_BASE_URL:-http://llm:8000}
+  ILDE_LLM_MODEL: ${ILDE_LLM_MODEL:-Qwen/Qwen4-35B-A3B}
+  ILDE_LLM_API_KEY: ${ILDE_LLM_API_KEY:-}
+  ILDE_RERANK_TOP_K: ${ILDE_RERANK_TOP_K:-25}
+  ILDE_AI_MIN_SCORE: ${ILDE_AI_MIN_SCORE:-0.55}
+  ILDE_TELEGRAM_BOT_TOKEN: ${ILDE_TELEGRAM_BOT_TOKEN:-}
+  ILDE_TELEGRAM_CHAT_ID: ${ILDE_TELEGRAM_CHAT_ID:-}
+  ILDE_TELEGRAM_NOTIFY_STATUSES: ${ILDE_TELEGRAM_NOTIFY_STATUSES:-qualified}
+  ILDE_REPORT_PATH: ${ILDE_REPORT_PATH:-data/opportunities.html}
+  ILDE_API_HOST: 0.0.0.0
+  ILDE_API_PORT: 8080
+  ILDE_LOG_LEVEL: ${ILDE_LOG_LEVEL:-INFO}
+  ILDE_POLICIES_DIR: /app/policies
+
+x-ilde-depends: &ilde-depends
+  postgres:
+    condition: service_healthy
+  nats:
+    condition: service_healthy
+  opensearch:
+    condition: service_healthy
+
+services:
+  # ── State: PostgreSQL ────────────────────────────────────
+  postgres:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ilde}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ilde_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-ilde}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ilde} -d ${POSTGRES_DB:-ilde}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ── Events: NATS JetStream ───────────────────────────────
+  nats:
+    image: nats:2.15.4-alpine
+    restart: unless-stopped
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    volumes:
+      - natsdata:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8222/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # ── Search: OpenSearch ───────────────────────────────────
+  opensearch:
+    image: opensearchproject/opensearch:2.19.9
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - OPENSEARCH_JAVA_OPTS=${OPENSEARCH_JAVA_OPTS:--Xms512m -Xmx512m}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9200/_cluster/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # ── Discovery: SearXNG (JSON enabled) ────────────────────
+  searxng:
+    image: searxng/searxng:2026.12.12-24d2ed53d
+    restart: unless-stopped
+    environment:
+      SEARXNG_BASE_URL: http://searxng:8080/
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-ilde-local-searxng-secret-change-me}
+    volumes:
+      - ./deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  # ── Frontier: URLFrontier 2.6 (gRPC :7071, RocksDB persisted) ──
+  urlfrontier:
+    image: crawlercommons/url-frontier:2.6
+    restart: unless-stopped
+    # The image runs as uid 1000, but a fresh named volume at /crawldir is
+    # root-owned. Run as root so RocksDB can write to the persistent volume.
+    user: "0:0"
+    command: ["rocksdb.path=/crawldir/rocksdb"]
+    volumes:
+      - frontier-data:/crawldir
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/7071' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ── Extraction: Apache Tika ──────────────────────────────
+  tika:
+    image: apache/tika:4.3.0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9998' || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # ── Feeds: RSSHub (routes for platforms without native feeds) ──
+  rsshub:
+    image: diygod/rsshub:2026-12-16
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      CACHE_TYPE: memory
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1200/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # ── ILDE API ─────────────────────────────────────────────
+  ilde-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ilde:1.0.0
+    restart: unless-stopped
+    command: ["uvicorn", "ilde.api:app", "--host", "0.0.0.0", "--port", "8080"]
+    environment: *ilde-env
+    ports:
+      - "${ILDE_API_PORT_PUBLISH:-8080}:8080"
+    volumes:
+      - modelcache:/home/ilde/.cache
+    depends_on:
+      <<: *ilde-depends
+      urlfrontier:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3).status == 200 else 1)"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # ── ILDE worker (persistent discovery → inspection → capture loop) ──
+  ilde-worker:
+    image: ilde:1.0.0
+    restart: unless-stopped
+    command: ["python", "-m", "ilde.cli", "run-loop", "--interval", "${ILDE_RUN_INTERVAL:-300}", "--inspect-limit", "20", "--capture-limit", "50"]
+    environment:
+      <<: *ilde-env
+      ILDE_RUN_INTERVAL: ${ILDE_RUN_INTERVAL:-300}
+    volumes:
+      - modelcache:/home/ilde/.cache
+    depends_on:
+      <<: *ilde-depends
+      searxng:
+        condition: service_started
+      tika:
+        condition: service_started
+      rsshub:
+        condition: service_started
+      urlfrontier:
+        condition: service_started
+      ilde-api:
+        condition: service_healthy
+
+  # ── Optional: Apache StormCrawler 4.0.0 + Apache Storm 3.2.0 (profile: crawler) ──
+  stormcrawler:
+    profiles: ["crawler"]
+    build:
+      context: .
+      dockerfile: deploy/stormcrawler/Dockerfile
+    image: ilde-stormcrawler:4.0.0
+    restart: unless-stopped
+    depends_on:
+      urlfrontier:
+        condition: service_started
+      opensearch:
+        condition: service_healthy
+
+  # ── Optional: local Qwen3-Reranker-8B (profile: ai, needs GPU) ──
+  reranker:
+    profiles: ["ai"]
+    image: vllm/vllm-openai:latest
+    restart: unless-stopped
+    command:
+      - "--model"
+      - "${ILDE_RERANKER_MODEL_ID:-Qwen/Qwen3-Reranker-8B}"
+      - "--served-model-name"
+      - "Qwen/Qwen3-Reranker-8B"
+      - "--port"
+      - "8001"
+      - "--max-model-len"
+      - "8192"
+    environment:
+      HF_HOME: /root/.cache/huggingface
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8001/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+
+  # ── Optional: local Qwen4-35B-A3B final analysis (profile: ai, needs GPU) ──
+  llm:
+    profiles: ["ai"]
+    image: vllm/vllm-openai:latest
+    restart: unless-stopped
+    command:
+      - "--model"
+      - "${ILDE_LLM_MODEL_ID:-Qwen/Qwen4-35B-A3B}"
+      - "--served-model-name"
+      - "Qwen/Qwen4-35B-A3B"
+      - "--port"
+      - "8000"
+      - "--max-model-len"
+      - "${ILDE_LLM_MAX_LEN:-32768}"
+      - "--gpu-memory-utilization"
+      - "0.90"
+    environment:
+      HF_HOME: /root/.cache/huggingface
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 30
+      start_period: 180s
+
+volumes:
+  pgdata:
+  natsdata:
+  opensearch-data:
+  frontier-data:
+  modelcache:
+  hf-cache:

@@ -1,0 +1,281 @@
+# ILDE policy: evidence-based qualification. No evidence = no opportunity.
+# This file drives both the deterministic gate and the AI tier.
+version: 1
+updated_at: "2026-12-18"
+
+# The allowed services come from services.yaml. The task allows exactly three
+# services: a fourth service is rejected by the loader and by qualification.
+allowed_services_from: services.yaml
+
+thresholds:
+  prescreen_min_keyword_hits: 1
+  escalation_min_prescreen_score: 0.35
+  rerank_top_k: 25
+  rerank_min_score: 0.35
+  llm_min_preliminary_score: 0.55
+  llm_max_items_per_run: 40
+  qualified_min_confidence: 0.65
+  qualified_min_quality: 0.55
+  contact_requires_public_source: true
+
+scoring:
+  weights:
+    explicit_need: 0.30
+    owner_identity: 0.20
+    recency: 0.15
+    contact_route: 0.15
+    service_fit: 0.10
+    source_quality: 0.05
+    evidence_strength: 0.05
+  priority_from_yield:
+    unique_lead_weight: 0.03
+    qualified_weight: 0.15
+    valid_contact_weight: 0.10
+    base: 0.5
+    min: 0.05
+    max: 1.0
+    decay_days: 30
+
+# Signals that the writer is asking for, or clearly needs, one of the allowed services.
+intent_patterns:
+  en:
+    - "i need (a|an|someone|somebody|help with|to build|to make|to get)"
+    - "we need (a|an|someone|help with|to build|to make)"
+    - "looking for (a|an) (developer|agency|freelancer|expert|specialist|someone|company|web designer|automation|ai)"
+    - "can anyone recommend (a|an|someone|a good)"
+    - "any recommendations for (a|an)"
+    - "does anyone know (a|an|someone)"
+    - "i want (a|an|to build|to create|to automate|to move|to switch|to get)"
+    - "i'm looking for (a|an|someone)"
+    - "im looking for (a|an|someone)"
+    - "my (website|site|shop|store|restaurant|business|booking|orders|invoices) (is|has|does|needs|doesn't|does not)"
+    - "is there (a|an) (tool|way|system|service|platform)"
+    - "who can (build|make|help|develop|fix|design)"
+    - "need (a|an) (website|web site|online store|booking system|appointment system|automation|chatbot|ai agent|assistant)"
+    - "want (a|an) (website|web site|online store|booking system|automation|chatbot|ai agent|assistant)"
+  de:
+    - "ich brauche (eine|einen|ein|jemanden|hilfe)"
+    - "wir brauchen (eine|einen|ein|jemanden|hilfe)"
+    - "suche (eine|einen|ein|jemanden|einen entwickler|eine agentur)"
+    - "kann jemand (eine|einen|ein|empfehlen)"
+    - "hat jemand (eine|einen|ein) (empfehlung|tipp)"
+    - "ich mochte (eine|einen|ein)"
+    - "meine (webseite|website|shop|bestellungen|buchungen|rechnungen) (ist|hat|braucht|funktioniert)"
+    - "wer kann (eine|einen|mir)"
+  fr:
+    - "je (cherche|besoin de|veux) (un|une|de l'aide|quelqu'un)"
+    - "nous (cherchons|avons besoin de|voulons) (un|une|quelqu'un)"
+    - "quelqu'un peut (recommander|m'aider)"
+    - "des recommandations pour (un|une)"
+    - "mon (site|site web|boutique|restaurant) (est|a|ne fonctionne|besoin)"
+    - "qui peut (creer|faire|developper|m'aider)"
+  nl:
+    - "ik (zoek|heb|wil) (een|een goede|iemand|hulp)"
+    - "wij (zoeken|hebben|willen) (een|iemand|hulp)"
+    - "kan iemand (een|mij|aanbevelen)"
+    - "heeft iemand (een) (tip|aanbeveling)"
+    - "mijn (website|winkel|webshop|boekingen|bestellingen) (is|heeft|werkt|moet)"
+    - "wie kan (een|mij|helpen)"
+  es:
+    - "necesito (un|una|alguien|ayuda)"
+    - "buscamos (un|una|alguien)"
+    - "estoy buscando (un|una|alguien)"
+    - "alguien puede (recomendar|recomendarme|ayudarme)"
+    - "recomendaciones para (un|una)"
+    - "mi (sitio|web|tienda|restaurante) (es|tiene|necesita|no funciona)"
+    - "quien puede (crear|hacer|desarrollar|ayudar)"
+  it:
+    - "cerco (un|una|qualcuno|aiuto)"
+    - "ho bisogno di (un|una|qualcuno|aiuto)"
+    - "abbiamo bisogno di (un|una|qualcuno)"
+    - "qualcuno puo (consigliare|aiutarmi|raccomandare)"
+    - "consigli per (un|una)"
+    - "il mio (sito|negozio|ristorante) (e|ha|deve|non funziona)"
+    - "chi puo (creare|fare|sviluppare|aiutare)"
+
+# A signal that looks like a request but negates it, or is only hypothetical,
+# must not qualify automatically.
+negation_patterns:
+  - "not looking for"
+  - "don't need"
+  - "do not need"
+  - "doesn't need"
+  - "does not need"
+  - "no need for"
+  - "not interested in"
+  - "just curious"
+  - "just wondering"
+  - "for a school project"
+  - "for my thesis"
+  - "hypothetically"
+  - "if i had"
+  - "would be cool if"
+  - "someday"
+  - "one day"
+  - "nicht suche"
+  - "brauche keine"
+  - "kein interesse"
+  - "je ne cherche pas"
+  - "pas besoin"
+  - "non cerco"
+  - "no necesito"
+  - "ik zoek geen"
+
+# Strict exclusions. If any matches, the signal is rejected, not qualified.
+exclusions:
+  jobs_and_hiring:
+    - "we are hiring"
+    - "now hiring"
+    - "join our team"
+    - "job opening"
+    - "full-time"
+    - "full time"
+    - "part-time position"
+    - "send your cv"
+    - "send your resume"
+    - "salary"
+    - "we're recruiting"
+    - "looking for employees"
+    - "stellenangebot"
+    - "wir stellen ein"
+    - "mitarbeiter gesucht"
+    - "offre d'emploi"
+    - "nous recrutons"
+    - "vacature"
+    - "wij zijn op zoek naar een collega"
+    - "oferta de empleo"
+    - "estamos contratando"
+    - "offerta di lavoro"
+    - "assumiamo"
+  staffing_and_training:
+    - "staffing agency"
+    - "body leasing"
+    - "training course"
+    - "bootcamp"
+    - "mentorship"
+    - "internship"
+    - "apprenticeship"
+  tenders_and_procurement:
+    - "request for proposal"
+    - "request for quotation"
+    - "rfp"
+    - "rfq"
+    - "tender notice"
+    - "public procurement"
+    - "government contract"
+    - "bid submission"
+    - "ausschreibung"
+    - "call for tenders"
+    - "appel d'offres"
+    - "aanbesteding"
+    - "licitacion"
+    - "gara d'appalto"
+  enterprise_and_procurement_department:
+    - "enterprise procurement"
+    - "vendor registration"
+    - "supplier portal"
+    - "our procurement team"
+    - "fortune 500"
+    - "we are a multinational"
+  funding_and_investment:
+    - "seed round"
+    - "venture capital"
+    - "raising funds"
+    - "raising capital"
+    - "investor"
+    - "investment opportunity"
+    - "we are fundraising"
+    - "pre-seed"
+    - "series a"
+    - "finanzierungrunde"
+    - "lever de fonds"
+  legal_and_medical_services:
+    - "law firm"
+    - "legal advice"
+    - "attorney"
+    - "solicitor"
+    - "medical advice"
+    - "diagnosis"
+    - "prescription"
+    - "clinic appointment"
+    - "patient"
+    - "rechtsanwalt"
+    - "avocat"
+    - "medizinische beratung"
+  basic_tech_support:
+    - "password reset"
+    - "forgot my password"
+    - "wifi not working"
+    - "printer not working"
+    - "how do i install"
+    - "laptop won't turn on"
+    - "reset my account"
+    - "passwort zurucksetzen"
+    - "wlan funktioniert nicht"
+    - "mot de passe oublie"
+    - "wachtwoord vergeten"
+  intermediaries_without_owner:
+    - "on behalf of my client"
+    - "on behalf of a client"
+    - "i am a broker"
+    - "i'm a broker"
+    - "i am a reseller"
+    - "i am an agency looking for"
+    - "we are a lead generation agency"
+    - "im an account manager"
+    - "im a sales rep"
+  abstract_or_educational:
+    - "just an idea"
+    - "idea for an app"
+    - "university project"
+    - "research paper"
+    - "for a friend"
+    - "hypothetical"
+    - "shower thought"
+    - "what do you think about"
+    - "is it possible to"
+    - "anyone else think"
+  marketplaces:
+    - "upwork"
+    - "fiverr"
+    - "freelancer.com"
+    - "toptal"
+    - "peopleperhour"
+
+# Direct evidence requirements.
+evidence:
+  require_source_url: true
+  require_quote: true
+  require_quote_in_source_text: true
+  require_owner_identity: true
+  require_need: true
+  require_recent_date: true
+  quote_min_chars: 12
+  quote_max_chars: 400
+  context_chars: 200
+
+# Contact routes are only recorded when published by the owner or the business.
+contact_routes:
+  order_of_preference: [public_email, contact_form, business_phone, contact_page, public_social_profile, public_business_profile]
+  reject_personal_non_business: true
+  patterns:
+    email: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+    phone: '\+?[0-9][0-9 ().-]{7,}[0-9]'
+    social_domains: [linkedin.com, facebook.com, instagram.com, x.com, twitter.com, tiktok.com, youtube.com, pinterest.com]
+
+# Tiered AI. Cheap deterministic and small-model work first; heavy local
+# models only for items that deserve it. AI never overrides deterministic
+# exclusions, and AI output is rejected if the quote is not in the source text.
+ai:
+  enabled: true
+  tier_order: [lingua, flashtext, fastembed, qwen3_reranker_8b, qwen4_35b_a3b]
+  reranker:
+    model: "Qwen/Qwen3-Reranker-8B"
+    request_path: "/v1/rerank"
+  llm:
+    model: "Qwen/Qwen4-35B-A3B"
+    request_path: "/v1/chat/completions"
+    temperature: 0.0
+    max_tokens: 1200
+    require_quote_verification: true
+  no_ai_mode: needs_review

@@ -1,0 +1,26 @@
+# SearXNG configuration for ILDE.
+# JSON output is required by src/ilde/discovery/searxng.py.
+use_default_settings: true
+
+general:
+  instance_name: "ILDE Search"
+  donation_url: false
+  contact_url: false
+
+server:
+  # CHANGE THIS in production (compose passes SEARXNG_SECRET via env if set).
+  secret_key: "ilde-local-searxng-secret-change-me"
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  port: 8080
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  formats:
+    - html
+    - json
+
+ui:
+  default_locale: "en"

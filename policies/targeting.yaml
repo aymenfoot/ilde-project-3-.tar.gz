@@ -1,0 +1,86 @@
+# ILDE policy: who to look for, where, in which language, and how fresh.
+# Every rule here is data. Change it without touching the engine code.
+version: 1
+updated_at: "2026-12-16"
+
+markets:
+  allowed_country_codes: ["US", "CA", "GB", "IE", "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "CH", "NO", "IS", "LI"]
+  allowed_tlds: ["com", "co", "io", "ai", "app", "dev", "business", "shop", "store", "site", "online", "org", "net", "us", "ca", "uk", "co.uk", "ie", "de", "at", "ch", "fr", "be", "nl", "lu", "es", "pt", "it", "gr", "dk", "se", "no", "fi", "is", "pl", "cz", "sk", "hu", "ro", "bg", "hr", "si", "ee", "lv", "lt", "mt", "cy"]
+
+  # The Arabic market is excluded completely. Do not search for Arab clients
+  # just because the operator language is Arabic.
+  excluded_country_codes: ["SA", "AE", "EG", "QA", "KW", "BH", "OM", "JO", "LB", "SY", "IQ", "YE", "PS", "MA", "DZ", "TN", "LY", "SD", "MR", "SO", "DJ", "KM", "IR"]
+  excluded_tlds: ["sa", "ae", "eg", "qa", "kw", "bh", "om", "jo", "lb", "sy", "iq", "ye", "ps", "ma", "dz", "tn", "ly", "sd"]
+  excluded_languages: [ar]
+
+languages:
+  # Priority languages named in the policy; other local EU languages are allowed
+  # when the source market is confirmed.
+  preferred: [en, de, fr, nl, es, it]
+  allowed: ["en", "de", "fr", "nl", "es", "it", "pt", "sv", "da", "fi", "no", "nb", "nn", "is", "pl", "cs", "sk", "hu", "ro", "bg", "hr", "sl", "et", "lv", "lt", "el", "mt", "ga", "cy"]
+
+target_persona:
+  wanted:
+    - "owner or direct decision maker of an existing small or medium business"
+    - "independent or family-run business that publishes its own contact route"
+    - "real estate, rental, hospitality, restaurant, cafe, local service, retail, e-commerce, independent digital product"
+  not_wanted:
+    - "large enterprise, corporation, procurement department, public tender office"
+    - "startup looking for investment or funding"
+    - "agency, broker, intermediary or sales representative without clear access to the owner"
+    - "job seeker or recruiter"
+  owner_evidence_required: true
+  contact_policy:
+    accepted_public_sources: [contact_page, about_page, site_footer, mailto_link, tel_link, contact_form, public_business_profile, public_social_profile]
+    never_invent: true
+    unverified_must_be_marked: true
+    personal_data_minimisation: true
+
+freshness:
+  # Most recent first. Old or undated signals cannot qualify.
+  ideal_hours: 24
+  max_age_days: 30
+  undated_behaviour: needs_review
+
+# Sources that must never be discovered, captured, or emitted as opportunities.
+excluded_sources:
+  freelance_marketplaces:
+    - upwork.com
+    - fiverr.com
+    - freelancer.com
+    - toptal.com
+    - guru.com
+    - peopleperhour.com
+    - 99designs.com
+    - twine.net
+    - contra.com
+    - malt.com
+    - workana.com
+    - freelancer.co.uk
+    - upwork.co
+  job_boards:
+    - indeed.com
+    - glassdoor.com
+    - monster.com
+    - stepstone.de
+    - welcome-to-the-jungle.com
+    - welcometothejungle.com
+    - jobs.lever.co
+    - greenhouse.io
+    - workable.com
+  tender_and_procurement:
+    - sam.gov
+    - ted.europa.eu
+    - ungm.org
+    - publiccontractsfinder.service.gov.uk
+    - contractsfinder.service.gov.uk
+  # Legally required exclusions of whole website families can be added here.
+  domains: []
+
+scope:
+  max_origins_per_run: 500
+  max_branches_per_instance: 40
+  max_endpoints_per_branch: 8
+  max_discovery_depth: 3
+  require_market_confirmation_for_qualification: true
+  discover_unknown_markets: true

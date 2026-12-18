@@ -1,0 +1,17 @@
+.git/
+.gitignore
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+tests/
+data/
+vendor/
+logs/
+.env
+env.txt
+README*.md
+docs/
+shots/

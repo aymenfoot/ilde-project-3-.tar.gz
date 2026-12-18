@@ -1,0 +1,67 @@
+# ILDE policy: the ONLY three services that can be sold as opportunities.
+# Do not add a fourth service here. The qualification engine refuses any
+# service_id that is not present in this file, and the loader rejects a
+# services.yaml that does not define exactly three services.
+version: 1
+updated_at: "2026-12-18"
+
+services:
+  - id: ai_agents
+    name: "AI Agents & Intelligent Assistants"
+    description: >-
+      Build AI agents and intelligent assistants that talk to customers,
+      execute tasks, and retrieve knowledge for a real business.
+    keywords:
+      en: [ai agent, ai agents, chatbot, chat bot, ai assistant, virtual assistant, customer support bot, whatsapp bot, automated replies, ai receptionist, knowledge base assistant, voice agent, booking assistant, lead qualification bot, ai automation, gpt bot, llm assistant]
+      de: [ki agent, ki-agent, chatbot, chat bot, ki assistent, virtuelle assistenz, sprachassistent, automatische antworten, ki automatisierung, buchungsassistent]
+      fr: [agent ia, agent intelligent, chatbot, assistant virtuel, assistant ia, reponse automatique, automatisation ia, standard intelligent]
+      nl: [ai agent, ai-assistent, chatbot, virtuele assistent, automatische antwoorden, ai automatisering, boekingsassistent]
+      es: [agente de ia, asistente virtual, chatbot, atencion automatica, automatizacion con ia, asistente inteligente]
+      it: [agente ai, assistente virtuale, chatbot, risposta automatica, automazione ai, assistente intelligente]
+      pt: [agente de ia, assistente virtual, chatbot, resposta automatica, automatizacao com ia]
+      sv: [ai-agent, ai-assistent, chattbot, automatiska svar]
+      da: [ai-agent, ai-assistent, chatbot, automatiske svar]
+      pl: [agent ai, asystent wirtualny, chatbot, automatyczne odpowiedzi]
+      cs: [ai agent, virtualni asistent, chatbot, automaticke odpovedi]
+      fi: [tekoalyagentti, chatbotti, virtuaaliassistentti]
+      "no": [ai-agent, ai-assistent, chatbot, automatiske svar]
+
+  - id: business_automation
+    name: "Business Automation Systems"
+    description: >-
+      Automate business operations: bookings, orders, follow-up, data entry,
+      invoices, reminders, and workflow systems for a real business.
+    keywords:
+      en: [automate, automation, booking system, appointment system, reservation system, online booking, order management, follow up, follow-up, data entry, invoice automation, reminders, workflow, manual process, spreadsheets, quoting system, inventory, scheduling system, crm, zapier, make.com, n8n, erp]
+      de: [automatisieren, automatisierung, buchungssystem, terminbuchung, reservationssystem, online buchung, auftragsverwaltung, dateneingabe, rechnungsautomatisierung, erinnerungen, workflow, manueller prozess, excel tabellen]
+      fr: [automatiser, automatisation, systeme de reservation, prise de rendez-vous, gestion des commandes, saisie de donnees, facturation automatique, rappels, processus manuel, tableur, devis]
+      nl: [automatiseren, automatisering, boekingssysteem, afspraken systeem, reserveringssysteem, online boeken, orderbeheer, gegevensinvoer, facturen, herinneringen, handmatig proces, spreadsheet]
+      es: [automatizar, automatizacion, sistema de reservas, citas en linea, gestion de pedidos, entrada de datos, facturacion automatica, recordatorios, proceso manual, hojas de calculo, presupuestos]
+      it: [automatizzare, automazione, sistema di prenotazione, appuntamenti online, gestione ordini, inserimento dati, fatturazione automatica, promemoria, processo manuale, fogli di calcolo, preventivi]
+      pt: [automatizar, automacao, sistema de reservas, marcacoes online, gestao de encomendas, introducao de dados, faturacao automatica, lembretes, processo manual]
+      sv: [automatisera, automatisering, bokningssystem, tidsbokning, orderhantering, manuell process]
+      da: [automatisere, automatisering, bookingsystem, ordrehandtering, manuel proces]
+      pl: [automatyzacja, system rezerwacji, zarzadzanie zamowieniami, reczne wprowadzanie danych, faktury]
+      cs: [automatizace, rezervacni system, sprava objednavek, rucni zadavani dat]
+      fi: [automaatio, varausjarjestelma, tilausten hallinta, manuaalinen prosessi]
+      "no": [automatisere, automatisering, bookingsystem, ordrehandtering, manuell prosess]
+
+  - id: web_ecommerce
+    name: "Website & E-commerce Development"
+    description: >-
+      Build or rebuild websites and online stores, product catalogs, checkout,
+      payments, and digital sales experiences for a real business.
+    keywords:
+      en: [website, web site, online store, ecommerce, e-commerce, shopify, woocommerce, online shop, webshop, web shop, landing page, redesign website, new website, website builder, checkout, payment gateway, product catalog, book online, order online, sell online, wordpress site, web developer, web designer]
+      de: [webseite, website, online shop, onlineshop, webshop, e-commerce, shopify, woocommerce, landingpage, neue webseite, webseite erstellen, webseite neu, bezahlung, produktkatalog, online bestellen, webentwickler, webdesigner]
+      fr: [site web, site internet, boutique en ligne, e-commerce, shopify, woocommerce, site vitrine, refonte du site, nouveau site, paiement en ligne, catalogue produits, commander en ligne, developpeur web, webdesigner]
+      nl: [website, webwinkel, webshop, online winkel, e-commerce, shopify, woocommerce, landingspagina, nieuwe website, online betalen, productcatalogus, online bestellen, webontwikkelaar, webdesigner]
+      es: [sitio web, pagina web, tienda en linea, tienda online, comercio electronico, e-commerce, shopify, woocommerce, pagina de aterrizaje, nuevo sitio web, rediseno web, pago en linea, catalogo de productos, comprar en linea, desarrollador web]
+      it: [sito web, sito internet, negozio online, e-commerce, shopify, woocommerce, pagina di atterraggio, nuovo sito web, restyling sito, pagamento online, catalogo prodotti, acquistare online, sviluppatore web]
+      pt: [site, website, loja online, comercio eletronico, e-commerce, shopify, woocommerce, novo site, pagamento online, catalogo de produtos, comprar online]
+      sv: [webbplats, hemsida, webbutik, e-handel, ny hemsida, betalning online, produktkatalog]
+      da: [hjemmeside, webshop, netbutik, e-handel, ny hjemmeside, betaling online]
+      pl: [strona www, strona internetowa, sklep internetowy, e-commerce, nowa strona, platnosc online]
+      cs: [webove stranky, eshop, e-shop, novy web, platba online, katalog produktu]
+      fi: [verkkosivusto, verkkokauppa, e-kauppa, uusi verkkosivu, maksaminen verkossa]
+      "no": [nettside, nettbutikk, e-handel, ny nettside, betaling online]

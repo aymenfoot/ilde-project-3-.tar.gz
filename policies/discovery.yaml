@@ -1,0 +1,138 @@
+# ILDE policy: discovery queries, expansion, and crawl scheduling.
+version: 1
+updated_at: "2026-12-16"
+
+search:
+  # Live search queries. Use natural business language, not only technical
+  # terms. {service} keywords are expanded from services.yaml.
+  max_queries_per_run: 120
+  results_per_query: 20
+  time_range: "month"
+  categories: [general]
+  # Combine curated language queries with sector × service templates.
+  include_sector_queries: true
+  language_queries:
+    en:
+      - '"we need a new website" business owner'
+      - '"looking for someone to build" website shop'
+      - '"our booking system" manual spreadsheets restaurant'
+      - '"need an ai assistant" customer service business'
+      - '"can anyone recommend" web developer small business'
+      - '"i want to automate" invoices small business'
+      - '"looking for a web developer" "my business"'
+      - '"online store" "need help" small business'
+    de:
+      - '"ich brauche eine neue Webseite"'
+      - '"wir brauchen eine Website" Unternehmen'
+      - '"Buchungssystem" Restaurant manuell'
+      - '"KI Assistent" Kundenservice Unternehmen'
+      - '"kann jemand einen Webentwickler empfehlen"'
+      - '"Automatisierung" Rechnungen kleiner Betrieb'
+    fr:
+      - '"je cherche un developpeur web"'
+      - '"nous avons besoin dun site"'
+      - '"systeme de reservation" restaurant'
+      - '"assistant ia" service client'
+      - '"automatiser" factures petite entreprise'
+    nl:
+      - '"ik zoek een webontwikkelaar"'
+      - '"wij hebben een nieuwe website nodig"'
+      - '"boekingssysteem" restaurant'
+      - '"ai assistent" klantenservice'
+      - '"automatiseren" facturen klein bedrijf'
+    es:
+      - '"necesito una pagina web" negocio'
+      - '"buscamos desarrollador web"'
+      - '"sistema de reservas" restaurante'
+      - '"asistente de ia" atencion al cliente'
+      - '"automatizar" facturas pequena empresa'
+    it:
+      - '"cerco un sviluppatore web"'
+      - '"abbiamo bisogno di un sito"'
+      - '"sistema di prenotazione" ristorante'
+      - '"assistente ai" servizio clienti'
+      - '"automatizzare" fatture piccola impresa'
+  sectors:
+    - restaurant
+    - cafe
+    - hotel
+    - holiday rental
+    - real estate agency
+    - car dealership
+    - local service
+    - beauty salon
+    - fitness studio
+    - independent shop
+    - online store
+    - digital product
+    - consultancy
+
+common_crawl:
+  enabled: true
+  # Empty collection means "latest collection from collinfo.json".
+  collection: ""
+  max_seeds_per_run: 40
+  matches_per_seed: 200
+  # Found URLs are also seeded into the crawl queue/frontier (paths, not just domains).
+  max_queue_per_seed: 20
+  index_server: "https://index.commoncrawl.org"
+  historical_cdx_server: "https://web.archive.org/cdx/search/cdx"
+
+cdx:
+  # Live CDX and historical CDX servers used by cdx_toolkit / HTTP fallback.
+  enqueue_max_urls: 50
+  servers:
+    common_crawl: "https://index.commoncrawl.org"
+    web_archive: "https://web.archive.org/cdx/search/cdx"
+
+enrichment:
+  # Inspection enrichment from the site's own pages (all contacts keep a source URL).
+  fetch_contact_pages: true
+  max_contact_pages_per_instance: 3
+  fetch_sitemaps: true
+  max_sitemap_urls_per_instance: 20
+
+expansion:
+  # Feedback loop 1: discover new assets from already discovered assets.
+  follow_referrals: true
+  follow_outlinks: true
+  same_registrable_domain_only: false
+  max_links_per_page: 60
+  max_new_origins_per_page: 8
+  allow_external_targets: true
+  sector_language_mix: true
+
+crawl:
+  # Feedback loop 2: adaptive capture.
+  user_agent: "ILDE-Crawler/1.0 (+https://ilde.local/bot; polite research crawler)"
+  respect_robots_txt: true
+  default_revisit_seconds:
+    feed: 900
+    forum: 1800
+    social_stream: 60
+    api: 1800
+    sitemap: 21600
+    web_page: 86400
+  min_revisit_seconds: 120
+    # High-activity branches are visited faster, idle or failing ones slower.
+  max_revisit_seconds: 604800
+  failure_backoff_base_seconds: 300
+  failure_backoff_max_seconds: 86400
+  lease_seconds: 300
+  max_urls_per_run: 20
+  max_page_bytes: 2000000
+  max_attempts: 5
+  per_host_concurrency: 2
+  request_timeout_seconds: 20
+  max_items_per_endpoint_per_run: 200
+  jetstream_max_wait_seconds: 20
+
+ranking:
+  # Feedback loop 3: commercial yield changes priorities.
+  signal_weight: 1.0
+  unique_lead_weight: 4.0
+  qualified_weight: 20.0
+  valid_contact_weight: 10.0
+  page_weight: 0.02
+  priority_floor: 0.05
+  priority_ceiling: 1.0
