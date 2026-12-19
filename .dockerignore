@@ -12,6 +12,5 @@ vendor/
 logs/
 .env
 env.txt
-README*.md
 docs/
 shots/
